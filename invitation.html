@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Une invitation dans Bourgeon</title>
+<meta name="description" content="Un proche t’invite dans une forêt, dans l’app Bourgeon.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Une invitation dans Bourgeon">
+<meta property="og:description" content="Un proche t’invite dans une forêt, dans l’app Bourgeon.">
+<meta property="og:image" content="https://bourgeon-app.github.io/icone.png">
+<link rel="icon" href="icone.png">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#F1F7EE;color:#15382A;font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:680px;margin:0 auto;padding:32px 20px 64px}header{display:flex;align-items:center;gap:14px;margin-bottom:28px}header img{width:56px;height:56px;border-radius:13px}
+header a{color:inherit;text-decoration:none;font-weight:800;font-size:22px}h1{font-size:30px;line-height:1.2;margin:0 0 6px}h2{font-size:20px;line-height:1.3;margin:32px 0 6px}p{margin:0 0 12px}
+.date{color:#4B6658;margin-bottom:24px}.small{color:#4B6658;font-size:15px}a{color:#14543A;overflow-wrap:anywhere}.card{background:#fff;border:1px solid #D3E2CE;border-radius:18px;padding:18px 20px;margin:16px 0}nav{margin-top:40px;padding-top:18px;border-top:1px solid #D3E2CE;display:flex;gap:20px;flex-wrap:wrap}ul{padding-left:20px;margin:0 0 12px}li{margin:4px 0}
+[hidden]{display:none}.open,.copy{display:block;width:100%;min-height:52px;border-radius:26px;font-family:inherit;font-weight:700;font-size:18px;line-height:1.3;text-align:center;cursor:pointer}
+.open{background:#14543A;color:#fff;text-decoration:none;padding:14px 20px;margin:20px 0}.code{text-align:center}.code strong{display:block;font-size:30px;letter-spacing:.06em;line-height:1.3;margin:2px 0 12px;user-select:all;-webkit-user-select:all}
+.copy{background:#E3EFDF;color:#14543A;border:0;min-height:44px;font-size:16px}a:focus-visible,button:focus-visible{outline:3px solid #E59A1C;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<header><img src="icone.png" alt=""><a href="index.html">Bourgeon</a></header>
+<h1>On t’invite dans une forêt</h1>
+<p>Dans Bourgeon, chacun a son arbre, qui vit au rythme de son empreinte carbone. Un proche t’invite dans une forêt, où chacun voit les arbres des autres.</p>
+<div id="ready" hidden>
+<a class="open" id="open" href="index.html">Ouvrir Bourgeon</a>
+<div class="card code">Ton code<strong id="code"></strong><button class="copy" id="copy" type="button">Copier le code</button></div>
+</div>
+<p class="card" id="missing">Il manque le code de l’invitation dans ce lien. Demande à ton proche de te l’envoyer à nouveau.</p>
+<h2>Bourgeon n’est pas encore sur ton iPhone ?</h2>
+<p>Installe Bourgeon depuis l’App Store, puis reviens sur cette page.</p>
+<h2>Le bouton n’ouvre rien ?</h2>
+<p>Ouvre Bourgeon toi-même. Dans l’onglet Mon arbre, touche le bouton vert avec deux arbres, en haut à droite, puis « J’ai reçu une invitation », et recopie le code. Si tu as déjà une forêt, ce bouton est dans « Mes forêts ».</p>
+<h2>Bon à savoir</h2>
+<ul>
+<li>Une invitation sert une seule fois et dure 7 jours.</li>
+<li>Il faut un iPhone.</li>
+<li>Rien n’est partagé avant que tu entres dans la forêt, depuis l’app. <a href="confidentialite.html">Voir ce qui est partagé</a></li>
+</ul>
+<nav aria-label="Pages"><a href="index.html">Accueil</a><a href="assistance.html">Assistance</a><a href="confidentialite.html">Confidentialité</a></nav>
+</main>
+<script>
+// The code stays after the # of the address, so it never leaves this browser.
+const get = (id) => document.getElementById(id);
+function show() {
+  let typed = location.hash.slice(1);
+  try { typed = decodeURIComponent(typed); } catch {}
+  const code = typed.toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+  const valid = /^[0-9A-HJKMNP-TV-Z]{10}$/.test(code);
+  get('ready').hidden = !valid;
+  get('missing').hidden = valid;
+  if (!valid) return;
+  get('code').textContent = `${code.slice(0, 5)}-${code.slice(5)}`;
+  get('copy').textContent = 'Copier le code';
+  get('open').href = `bourgeon://invitation?code=${code}`;
+}
+get('copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(get('code').textContent);
+    get('copy').textContent = 'Code copié';
+  } catch {
+    get('copy').textContent = 'Appuie longuement sur le code pour le copier';
+  }
+});
+addEventListener('hashchange', show);
+show();
+</script>
+</body>
+</html>
